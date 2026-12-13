@@ -2,6 +2,15 @@
 
 A private, ChatGPT-style chat app that runs **on your own computer** with local models from [Ollama](https://ollama.com). No cloud AI APIs, no telemetry, and your chats never leave your machine.
 
+- **Homepage**
+![Local AI Studio New Chat](docs/localai-new-chat.png)
+
+- **Conversation**
+![Local AI Studio Conversation](docs/localai-chat.png)
+
+- **Architecture and Request Flow**
+[Architecture and Request Flow](docs/architecture.gif)
+
 ## Features
 
 **Chat**
