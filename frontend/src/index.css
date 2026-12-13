@@ -1,0 +1,5 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{font-family:Inter,system-ui,sans-serif}
+.md p{margin:.5rem 0}.md pre{margin:.75rem 0;border-radius:.75rem;overflow-x:auto}.md pre code{padding:1rem!important}
+.md code{font-size:.85rem}.md ul{list-style:disc;padding-left:1.25rem}.md ol{list-style:decimal;padding-left:1.25rem}
+.md table{border-collapse:collapse}.md td,.md th{border:1px solid #8884;padding:.25rem .5rem}

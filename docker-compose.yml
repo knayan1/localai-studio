@@ -1,0 +1,37 @@
+name: localai-studio
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: localai
+      POSTGRES_DB: localai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localai}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U localai"], interval: 5s, retries: 10}
+    restart: unless-stopped
+  ollama:                       # bundled Ollama; started only when no Ollama is found on your machine
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+  searxng:                      # private meta-search used by Auto mode when SEARCH_ENABLED=true
+    image: searxng/searxng:latest
+    environment: {SEARXNG_SECRET: "${SEARXNG_SECRET:-change-me-please-use-start-script}"}
+    volumes: ["./searxng/settings.yml:/etc/searxng/settings.yml:ro"]
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://localai:${POSTGRES_PASSWORD:-localai}@postgres:5432/localai
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [uploads:/data/uploads]
+    depends_on: {postgres: {condition: service_healthy}}
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+volumes: {pgdata: {}, ollama: {}, uploads: {}}
