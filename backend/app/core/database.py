@@ -11,7 +11,10 @@ SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 now = lambda: datetime.now(timezone.utc)
 uid = lambda: str(uuid.uuid4())
 
-class Base(DeclarativeBase): pass
+
+class Base(DeclarativeBase):
+    pass
+
 
 class Conversation(Base):
     __tablename__ = "conversations"
@@ -21,15 +24,21 @@ class Conversation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
+
 class Message(Base):
     __tablename__ = "messages"
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
-    conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
+    conversation_id: Mapped[str] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
+    )
     role: Mapped[str] = mapped_column(String(16))
     content: Mapped[str] = mapped_column(Text, default="")
-    status: Mapped[str] = mapped_column(String(16), default="complete")  # generating|complete|stopped|error
+    status: Mapped[str] = mapped_column(
+        String(16), default="complete"
+    )  # generating|complete|stopped|error
     attachment_ids: Mapped[list] = mapped_column(JSONB, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
 
 class Attachment(Base):
     __tablename__ = "attachments"
@@ -39,6 +48,7 @@ class Attachment(Base):
     size: Mapped[int] = mapped_column(Integer)
     path: Mapped[str] = mapped_column(String(512))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
 
 async def get_session():
     async with SessionLocal() as s:

@@ -13,7 +13,7 @@ if (-not (Test-Path .env)) {
 }
 (Get-Content .env) -replace '^(FAST_MODEL|REASONING_MODEL|VISION_MODEL)=\s*#.*', '$1=' -replace '^SEARCH_ENABLED=(\w+)\s*#.*', 'SEARCH_ENABLED=$1' | Set-Content .env   # repair old .env files
 $hostOllama = $false
-try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://localhost:11434/api/tags | Out-Null; $hostOllama = $true } catch {}
+try { $c = New-Object Net.Sockets.TcpClient; $c.Connect("127.0.0.1", 11434); $c.Close(); $hostOllama = $true } catch {}
 if ($hostOllama) {
   Write-Host "Found Ollama on this machine - using it."; SetEnv OLLAMA_BASE_URL http://host.docker.internal:11434; $profile = @()
 } else {

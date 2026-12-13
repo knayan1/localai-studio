@@ -2,10 +2,6 @@
 
 A private, ChatGPT-style chat app that runs **on your own computer** with local models from [Ollama](https://ollama.com). No cloud AI APIs, no telemetry, and your chats never leave your machine.
 
-![Local AI Studio](docs/localai-new-chat.png)
-
-![Local AI Studio](docs/localai-chat.png)
-
 ## Features
 
 **Chat**
@@ -99,10 +95,13 @@ cd frontend && npm ci && npm run dev       # http://127.0.0.1:5173, proxies /api
 ```
 ```
 backend/app/   api/ (routes)  core/ (config, db models)  services/ (chat, router, search, ollama)
-frontend/src/  App.tsx, api.ts
+frontend/src/  App.tsx (layout), hooks/useChat.ts (all chat logic), components/ (Sidebar, Header,
+               MessageList, Composer, Indicators), api.ts, lib/, version.ts
 searxng/       search engine config
 ```
 `services/ollama_service.py` is the model-provider seam: add other local providers there. API docs: http://localhost:8000/docs.
+
+Formatting: `cd frontend && npm run format` (Prettier) and `ruff format backend/app` (line length 100, configured in `backend/pyproject.toml`).
 
 ## Known limitations
 

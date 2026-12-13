@@ -13,7 +13,7 @@ if [ ! -f .env ]; then
 fi
 sed -i.bak -E 's/^(FAST_MODEL|REASONING_MODEL|VISION_MODEL)=[[:space:]]*#.*/\1=/; s/^SEARCH_ENABLED=([A-Za-z]+)[[:space:]]*#.*/SEARCH_ENABLED=\1/' .env && rm -f .env.bak   # repair old .env files
 PROFILE=""
-if command -v curl >/dev/null && curl -fs --max-time 2 http://localhost:11434/api/tags >/dev/null 2>&1; then
+if command -v curl >/dev/null && curl -fs --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
   echo "Found Ollama on this machine - using it."; setenv OLLAMA_BASE_URL http://host.docker.internal:11434
 else
   echo "No local Ollama found - using the bundled one."; setenv OLLAMA_BASE_URL http://ollama:11434; PROFILE="--profile ollama"
