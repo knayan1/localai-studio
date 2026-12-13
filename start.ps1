@@ -11,6 +11,7 @@ if (-not (Test-Path .env)) {
   SetEnv POSTGRES_PASSWORD (Rand 24); SetEnv SEARXNG_SECRET (Rand 32)
   Write-Host "Created .env with fresh random passwords."
 }
+(Get-Content .env) -replace '^(FAST_MODEL|REASONING_MODEL|VISION_MODEL)=\s*#.*', '$1=' -replace '^SEARCH_ENABLED=(\w+)\s*#.*', 'SEARCH_ENABLED=$1' | Set-Content .env   # repair old .env files
 $hostOllama = $false
 try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://localhost:11434/api/tags | Out-Null; $hostOllama = $true } catch {}
 if ($hostOllama) {

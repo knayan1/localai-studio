@@ -10,7 +10,7 @@ type Att={id:string;filename:string;url:string}
 
 const localIso=()=>{const d=new Date(),o=-d.getTimezoneOffset(),p=(n:number)=>String(Math.abs(n)).padStart(2,'0')
  return new Date(d.getTime()+o*60000).toISOString().slice(0,19)+(o>=0?'+':'-')+p(Math.trunc(o/60))+':'+p(o%60)}
-const UI_V='0.4.0'
+const UI_V='0.4.1'
 function Dots(){return <span className="inline-flex gap-1 py-2">{[0,1,2].map(i=><span key={i} className="h-2 w-2 rounded-full bg-neutral-400 animate-bounce" style={{animationDelay:`${i*150}ms`}}/>)}</span>}
 function Favicon({d}:{d:string}){const [bad,setBad]=useState(false)
  return bad?<Globe size={12} className="text-neutral-500"/>:<img src={`/api/favicon?domain=${encodeURIComponent(d)}`} className="h-3 w-3" onError={()=>setBad(true)}/>}

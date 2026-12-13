@@ -20,11 +20,12 @@ class OllamaProvider:
 
     async def capabilities(self, model):
         if model in _caps: return _caps[model]
-        async with httpx.AsyncClient(timeout=10) as c:
+        async with httpx.AsyncClient(timeout=30) as c:
             r = await c.post(f"{self.base}/api/show", json={"model": model})
         if r.status_code == 404: raise ModelError(f"Model '{model}' not found. Pull it first.")
+        if r.status_code >= 400: raise ModelError(f"Ollama returned HTTP {r.status_code} for '{model}'")
         caps = r.json().get("capabilities", [])
-        _caps[model] = caps
+        if caps: _caps[model] = caps
         return caps
 
     async def stream_chat(self, model, messages, think=None):
@@ -35,7 +36,9 @@ class OllamaProvider:
             async with httpx.AsyncClient(timeout=None) as c:
                 async with c.stream("POST", f"{self.base}/api/chat", json=body) as r:
                     if r.status_code == 404: raise ModelError(f"Model '{model}' not found. Pull it first.")
-                    r.raise_for_status()
+                    if r.status_code >= 400:
+                        body = (await r.aread()).decode(errors="ignore")[:200]
+                        raise ModelError(f"Ollama returned HTTP {r.status_code}: {body}")
                     async for line in r.aiter_lines():  # closing this stream stops generation upstream
                         if not line: continue
                         m = json.loads(line).get("message", {})

@@ -27,9 +27,10 @@ class Router:
         ms = sorted(await self.p.list_models(), key=lambda m: m["size"] or 0)
         if not ms: raise ModelError("No models installed.")
         names = [m["name"] for m in ms]
-        fast, strong = settings.fast_model or names[0], settings.reasoning_model or names[-1]
+        fast = settings.fast_model if settings.fast_model in names else names[0]
+        strong = settings.reasoning_model if settings.reasoning_model in names else names[-1]
         if has_images:
-            vision = settings.vision_model
+            vision = settings.vision_model if settings.vision_model in names else ""
             for n in reversed(names):
                 if not vision and "vision" in await self.p.capabilities(n): vision = n
             if not vision: raise ModelError("No installed model can read images.")

@@ -47,25 +47,6 @@ The starter creates `.env` with random passwords, uses Ollama if it is already i
 - **Web search:** on by default in Auto mode. Only the search *query* is sent to the internet (through your local SearXNG). Set `SEARCH_ENABLED=false` in `.env` for fully offline use. Each message shows chips: which model answered, what was searched, and the sources.
 - **Chips to know:** `⚠ web search is off` = `SEARCH_ENABLED=false`; `⚠ search returned nothing` = the search container had a problem (see Troubleshooting).
 
-## Screenshots
-
-- **GUI**:
-
-<img width="1907" height="988" alt="image" src="https://github.com/user-attachments/assets/348ee8f9-1a0d-4350-a0e4-49709da0a36b" />
-
-- **Documentation**: http://127.0.0.1:8000/docs
-
-<img width="1899" height="938" alt="image" src="https://github.com/user-attachments/assets/2c3bbd3c-cded-49fe-92d2-ae7505d5cf0c" />
-
-- **Health**:
-
-<img width="662" height="166" alt="image" src="https://github.com/user-attachments/assets/c60ee88d-9261-4b46-8479-76bc7a1ee4e0" />
-
-- **Models**:
-
-<img width="631" height="636" alt="image" src="https://github.com/user-attachments/assets/a1d09596-b28f-47c6-9f5c-07f75a6c836a" />
-
-
 ## Configuration (`.env`)
 
 | Variable | Meaning |
@@ -76,7 +57,7 @@ The starter creates `.env` with random passwords, uses Ollama if it is already i
 | `FAST_MODEL`, `REASONING_MODEL`, `VISION_MODEL` | Override Auto's choices. Empty = chosen from installed models. |
 | `MAX_UPLOAD_MB` | Image upload limit. |
 
-After editing `.env` run `docker compose up -d` (a plain `restart` does **not** re-read `.env`).
+After editing `.env` run `docker compose up -d` (a plain `restart` does **not** re-read `.env`). Keep comments on their own lines; a trailing `# comment` after an empty value would become the value.
 
 ## Privacy and security
 

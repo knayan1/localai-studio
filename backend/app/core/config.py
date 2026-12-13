@@ -1,6 +1,8 @@
+import re
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.4.1"
 
 class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://localai:localai@postgres:5432/localai"
@@ -12,5 +14,10 @@ class Settings(BaseSettings):
     vision_model: str = ""      # empty = first installed model with vision
     search_enabled: bool = False
     searxng_url: str = "http://searxng:8080"
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _strip_inline_comments(cls, v):
+        return re.split(r"(?:^|\s)#", v, maxsplit=1)[0].strip() if isinstance(v, str) else v
 
 settings = Settings()

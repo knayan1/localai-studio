@@ -1,4 +1,4 @@
-import base64, json, time
+import base64, json, logging, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from sqlalchemy import select
@@ -46,8 +46,8 @@ class ChatService:
                 raise ModelError(f"'{model}' cannot read images. Choose a vision-capable model.")
             conv = await db.get(Conversation, conversation_id) if conversation_id else None
             if conversation_id and not conv: raise ModelError("Conversation not found.")
-        except ModelError as e:
-            yield sse("error", {"message": str(e)}); return
+        except Exception as e:
+            logging.exception("chat setup failed"); yield sse("error", {"message": str(e) or "Unexpected error"}); return
         if not conv:
             conv = Conversation(title=content.strip()[:60] or "New chat", model=conv_model)
             db.add(conv); await db.flush()
@@ -90,9 +90,10 @@ class ChatService:
                 if time.monotonic() - last > 0.5: await db.commit(); last = time.monotonic()
             reply.status, finished = "complete", True
             yield sse("done", {})
-        except ModelError as e:
+        except Exception as e:
+            logging.exception("generation failed")
             reply.status, finished = "error", True
-            yield sse("error", {"message": str(e)})
+            yield sse("error", {"message": str(e) or "Unexpected error"})
         finally:  # client disconnect / stop -> keep partial text
             if not finished: reply.status = "stopped"
             conv.updated_at, conv.model = now(), conv_model; await db.commit()

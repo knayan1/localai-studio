@@ -45,7 +45,8 @@ async def models():
     try:
         out = []
         for m in await provider.list_models():
-            caps = await provider.capabilities(m["name"])
+            try: caps = await provider.capabilities(m["name"])
+            except Exception: caps = []
             out.append({**m, "vision": "vision" in caps, "thinking": "thinking" in caps})
         return out
     except ModelError as e: raise HTTPException(503, str(e))
